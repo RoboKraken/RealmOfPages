@@ -2,6 +2,7 @@
 
 <header class="top">
     <a class="brand" href="/">Realm of Pages</a>
+    <div class="guide" id="guide-words" aria-hidden="true"></div>
     @if (session is not null)
     {
         <div class="identity"><span class="avatar" aria-hidden="true">@session.Username[..1].ToUpperInvariant()</span><span>@session.Username · @session.Role</span><button class="secondary" disabled="@busy" @onclick="Logout">Ieși din cont</button></div>
@@ -79,84 +80,149 @@
     {
         @if (page == "Panou")
         {
-            <section class="panel hero">
-                <h1>Nivel @reader.Level <span>@reader.Title</span></h1>
-                <p class="xp"><strong>@reader.Xp / @reader.Threshold XP</strong></p>
-                @if (unseenLevel is not null)
+            var current = reader.Journal.Where(b => !b.Finished)
+                .OrderByDescending(b => b.Pages > 0).ThenByDescending(b => b.StartedOn).ThenBy(b => b.Title).FirstOrDefault();
+            var levelShare = reader.Threshold > 0 ? Math.Clamp((double)reader.Xp / reader.Threshold, 0, 1) : 0;
+            var filledCells = (int)Math.Floor(levelShare * 10);
+            <div class="lexicon">
+                <div class="lex-main">
+                <article class="entry" aria-label="Citești acum">
+                    @if (current is null)
+                    {
+                        <h1 class="entry-title">Nicio carte în lectură</h1>
+                        <p class="entry-lead">Nu ai nicio carte în lectură. Alege una din bibliotecă și începe un capitol nou.</p>
+                        <button @onclick='() => NavigateReader("Bibliotecă")'>Deschide biblioteca</button>
+                    }
+                    else
+                    {
+                        <h1 class="entry-title">@current.Title</h1>
+                        <p class="entry-pos"><span class="entry-now">Citești acum</span> · @current.Author · complexitate @current.Complexity.ToLowerInvariant() (×@current.Coefficient)</p>
+                        <div class="page-strip" aria-hidden="true"><i style="width:@((current.TotalPages > 0 ? current.Pages * 100.0 / current.TotalPages : 0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></i></div>
+                        <p class="entry-lead">Ai citit <strong>@current.Pages din @current.TotalPages de pagini</strong>. La finalul cărții primești <strong>+@current.CompletionXp XP</strong>@(current.TotalPages > current.Pages ? $"; mai ai {current.TotalPages - current.Pages} pagini." : ".")</p>
+                        <form class="page-log" @onsubmit="() => SavePages(current)" @onsubmit:preventDefault>
+                            <label>Total pagini citite <input required type="number" min="@current.Pages" max="@current.TotalPages" @bind="current.DraftPages" /></label>
+                            <button disabled="@busy">Salvează progresul</button>
+                        </form>
+                        @if (reader.Journal.Count(b => !b.Finished) > 1)
+                        {
+                            <button class="link" @onclick='() => NavigateReader("Jurnal")'>Alte @(reader.Journal.Count(b => !b.Finished) - 1) cărți în lectură, în Jurnal</button>
+                        }
+                    }
+                </article>
+
+                <section class="entry-section entry-challenges" aria-labelledby="provocari">
+                    <h2 id="provocari">Provocări de lectură</h2>
+                    @if (!reader.Challenges.Any())
+                    {
+                        <p class="empty">Nu sunt provocări active. Moderatorii anunță aici provocările noi.</p>
+                    }
+                    <ol class="ledger">
+                        @foreach (var challenge in reader.Challenges)
+                        {
+                            <li>
+                                <span><strong>@challenge.Title</strong><small>@challenge.Done / @challenge.Target cărți · până pe @challenge.Ends.ToString("dd.MM.yyyy")</small></span>
+                                <span class="@(challenge.Rewarded ? "seal earned" : "seal")">@(challenge.Rewarded ? "Recompensă primită" : $"+{challenge.Xp} XP")</span>
+                            </li>
+                        }
+                    </ol>
+                </section>
+
+                <section class="entry-section entry-notices" aria-labelledby="notificari">
+                    <h2 id="notificari">Notificări</h2>
+                    @if (!reader.Notices.Any())
+                    {
+                        <p class="empty">Nu ai notificări.</p>
+                    }
+                    <ol class="ledger">
+                        @foreach (var notice in reader.Notices)
+                        {
+                            <li class="@(!notice.Seen ? "new" : null)">
+                                <span>@notice.Message</span>
+                                @if (!notice.Seen)
+                                {
+                                    <button class="secondary" disabled="@busy" @onclick="() => MarkRead(notice.Id)">Marchează ca citită</button>
+                                }
+                            </li>
+                        }
+                    </ol>
+                </section>
+
+                @if (social is not null)
                 {
-                    <div class="level-up" role="status">Level Up! Nivel @unseenLevel</div>
+                    <section class="entry-section entry-community" aria-labelledby="comunitate">
+                        <h2 id="comunitate">Activitatea comunității</h2>
+                        <ol class="ledger">
+                            @foreach (var friend in social.Friends.Where(f => f.Accepted).Take(5))
+                            {
+                                <li><span><strong>@friend.Username</strong> · Nivel @friend.Level · @(friend.Reading ?? "Fără lectură în curs")</span></li>
+                            }
+                            @foreach (var like in social.Received.Take(5))
+                            {
+                                <li><span>@like.Username a apreciat recenzia ta pentru „@like.Title”.</span></li>
+                            }
+                        </ol>
+                        @if (!social.Friends.Any(f => f.Accepted) && !social.Received.Any())
+                        {
+                            <p class="empty">Încă nu ai prieteni în tărâm. Caută cititori în Comunitate.</p>
+                        }
+                        <button class="secondary" @onclick='() => page = "Comunitate"'>Prieteni și grupuri</button>
+                    </section>
                 }
-                <div class="xp-meter">
-                    <progress max="@reader.Threshold" value="@reader.Xp" aria-label="Progres XP"></progress>
+                </div>
+                <aside class="lex-shoulder" aria-label="Planșe">
+                <section class="plate plate-level" aria-labelledby="plansa-nivel">
+                    <h2 id="plansa-nivel" class="level-name">Nivel @reader.Level <span>@reader.Title</span></h2>
+                    <p class="xp"><strong>@reader.Xp / @reader.Threshold XP</strong></p>
                     @if (unseenLevel is not null)
                     {
-                        <span class="xp-fill" aria-hidden="true"></span>
+                        <div class="level-up" role="status">Level Up! Nivel @unseenLevel</div>
                     }
-                </div>
-                <p>Streak de lectură <strong>@reader.Streak zile</strong></p>
-                @if (reader.BonusesFrozen)
-                {
-                    <p class="tag">Bonusurile provocărilor sunt înghețate. Reia lectura @reader.RecoveryDays zile consecutive.</p>
-                }
-            </section>
-            <section class="panel">
-                <h2>Harta genurilor</h2>
-                @foreach (var (genre, depth) in GenreTree(reader.Genres))
-                {
-                    <div class="row genre" style="--depth:@depth">
-                        <strong>@genre.Name</strong>
-                        <span>@genre.Xp XP · @(genre.Unlocked ? "Deblocat" : $"Necesită {genre.RequiredXp} XP în genul părinte")</span>
-                        @if (genre.Unlocked)
+                    <div class="xp-meter">
+                        <progress max="@reader.Threshold" value="@reader.Xp" aria-label="Progres XP"></progress>
+                        <div class="xp-cells" aria-hidden="true">
+                            @for (var cell = 0; cell < 10; cell++)
+                            {
+                                <i class="@(cell < filledCells ? $"ink-{cell % 4}" : "hatch")"></i>
+                            }
+                        </div>
+                        @if (unseenLevel is not null)
                         {
-                            <button class="secondary" @onclick='() => { journalGenreId = genre.Id; search = ""; page = "Bibliotecă"; }'>Vezi cărți</button>
+                            <span class="xp-fill" aria-hidden="true"></span>
                         }
                     </div>
-                }
-            </section>
-            <section class="panel">
-                <h2>Notificări</h2>
-                @if (!reader.Notices.Any())
-                {
-                    <p>Nu ai notificări.</p>
-                }
-                @foreach (var notice in reader.Notices)
-                {
-                    <div class="row"><span class="@(!notice.Seen ? "new" : null)">@notice.Message</span>
-                        @if (!notice.Seen)
-                        {
-                            <button class="secondary" disabled="@busy" @onclick="() => MarkRead(notice.Id)">Marchează ca citită</button>
-                        }
-                    </div>
-                }
-            </section>
-            <section class="panel">
-                <h2>Provocări de lectură</h2>
-                @if (!reader.Challenges.Any())
-                {
-                    <p>Nu sunt provocări active.</p>
-                }
-                @foreach (var challenge in reader.Challenges)
-                {
-                    <div class="row"><strong>@challenge.Title</strong><span>@challenge.Done / @challenge.Target cărți · +@challenge.Xp XP · @challenge.Ends.ToString("dd.MM.yyyy")</span>
-                        @if (challenge.Rewarded) { <span class="tag">Recompensă primită</span> }
-                    </div>
-                }
-            </section>
-            @if (social is not null)
-            {
-                <section class="panel">
-                    <h2>Activitatea comunității</h2>
-                    @foreach (var friend in social.Friends.Where(f => f.Accepted).Take(5))
-                    {
-                        <p>@friend.Username · Nivel @friend.Level · @(friend.Reading ?? "Fără lectură în curs")</p>
-                    }
-                    @foreach (var like in social.Received.Take(5))
-                    {
-                        <p>@like.Username a apreciat recenzia ta pentru „@like.Title”.</p>
-                    }
-                    <button class="secondary" @onclick='() => page = "Comunitate"'>Prieteni și grupuri</button>
+                    <p class="plate-note">Încă @Math.Max(reader.Threshold - reader.Xp, 0) XP până la Nivel @(reader.Level + 1)</p>
+                    <p class="plate-caption">Planșa I</p>
                 </section>
-            }
+
+                <section class="plate plate-streak" aria-labelledby="plansa-streak">
+                    <h2 id="plansa-streak" class="plate-title">Streak de lectură</h2>
+                    <p class="streak"><strong>@reader.Streak zile</strong></p>
+                    @if (reader.BonusesFrozen)
+                    {
+                        <p class="frozen">Bonusurile provocărilor sunt înghețate. Reia lectura @reader.RecoveryDays zile consecutive.</p>
+                    }
+                    <p class="plate-caption">Planșa II</p>
+                </section>
+
+                <section class="plate plate-genres" aria-labelledby="plansa-genuri">
+                    <h2 id="plansa-genuri" class="plate-title">Harta genurilor</h2>
+                    <ul class="genre-map">
+                        @foreach (var (genre, depth) in GenreTree(reader.Genres))
+                        {
+                            <li class="@(genre.Unlocked ? "open" : "locked")" style="--depth:@depth">
+                                <span class="genre-name">@genre.Name</span>
+                                <span class="genre-state">@genre.Xp XP · @(genre.Unlocked ? "Deblocat" : $"Necesită {genre.RequiredXp} XP în genul părinte")</span>
+                                @if (genre.Unlocked)
+                                {
+                                    <button class="link" @onclick='() => { journalGenreId = genre.Id; search = ""; page = "Bibliotecă"; }'>Vezi cărți</button>
+                                }
+                            </li>
+                        }
+                    </ul>
+                    <p class="plate-caption">Planșa III</p>
+                </section>
+                </aside>
+            </div>
         }
         else if (page is "Jurnal" or "Istoric")
         {
