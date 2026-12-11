@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T15:14:03.012Z",
+  "title": "Design System: Realm of Pages",
+  "extensions": {
+    "sourceOfTruth": "realm-of-pages/wwwroot/realm.css",
+    "editableBases": [
+      "--moss",
+      "--foxglove",
+      "--amber",
+      "--toadstool",
+      "--lichen"
+    ],
+    "palettePicker": {
+      "file": "realm-of-pages/wwwroot/realm-palette.js",
+      "loadedWhen": "ASPNETCORE_ENVIRONMENT is Development (App.razor)",
+      "open": [
+        "?culori URL parameter",
+        "Alt+Shift+C"
+      ],
+      "persistence": "localStorage key realm-palette (open state: realm-palette-open)",
+      "actions": {
+        "Copiază CSS": "copies the :root block of the five bases",
+        "Resetează": "clears stored choices",
+        "Închide": "hides the panel"
+      }
+    },
+    "colorMeta": {
+      "moss": {
+        "role": "primary",
+        "displayName": "Moss",
+        "canonical": "#2f4a2c",
+        "editableBase": true,
+        "tonalRamp": [
+          "oklch(15% 0.027 142)",
+          "oklch(26% 0.042 142)",
+          "oklch(37% 0.054 142)",
+          "oklch(48% 0.060 142)",
+          "oklch(59% 0.060 142)",
+          "oklch(70% 0.051 142)",
+          "oklch(82% 0.033 142)",
+          "oklch(95% 0.015 142)"
+        ]
+      },
+      "foxglove": {
+        "role": "secondary",
+        "displayName": "Foxglove",
+        "canonical": "#7a3e8c",
+        "editableBase": true,
+        "tonalRamp": [
+          "oklch(15% 0.061 317.9)",
+          "oklch(26% 0.095 317.9)",
+          "oklch(37% 0.122 317.9)",
+          "oklch(48% 0.136 317.9)",
+          "oklch(59% 0.136 317.9)",
+          "oklch(70% 0.116 317.9)",
+          "oklch(82% 0.075 317.9)",
+          "oklch(95% 0.034 317.9)"
+        ]
+      },
+      "amber": {
+        "role": "tertiary",
+        "displayName": "Firefly Amber",
+        "canonical": "#e3b341",
+        "editableBase": true,
+        "tonalRamp": [
+          "oklch(15% 0.063 85.2)",
+          "oklch(26% 0.097 85.2)",
+          "oklch(37% 0.125 85.2)",
+          "oklch(48% 0.139 85.2)",
+          "oklch(59% 0.139 85.2)",
+          "oklch(70% 0.118 85.2)",
+          "oklch(82% 0.076 85.2)",
+          "oklch(95% 0.035 85.2)"
+        ]
+      },
+      "toadstool": {
+        "role": "accent",
+        "displayName": "Toadstool",
+        "canonical": "#b4432e",
+        "editableBase": true,
+        "tonalRamp": [
+          "oklch(15% 0.068 32.6)",
+          "oklch(26% 0.106 32.6)",
+          "oklch(37% 0.136 32.6)",
+          "oklch(48% 0.151 32.6)",
+          "oklch(59% 0.151 32.6)",
+          "oklch(70% 0.128 32.6)",
+          "oklch(82% 0.083 32.6)",
+          "oklch(95% 0.038 32.6)"
+        ]
+      },
+      "lichen": {
+        "role": "neutral",
+        "displayName": "Lichen",
+        "canonical": "#e4e9df",
+        "editableBase": true,
+        "tonalRamp": [
+          "oklch(15% 0.006 128.6)",
+          "oklch(26% 0.010 128.6)",
+          "oklch(37% 0.013 128.6)",
+          "oklch(48% 0.014 128.6)",
+          "oklch(59% 0.014 128.6)",
+          "oklch(70% 0.012 128.6)",
+          "oklch(82% 0.008 128.6)",
+          "oklch(95% 0.004 128.6)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "color-mix(in oklch, var(--moss) 55%, black)",
+        "editableBase": false,
+        "note": "Hex in frontmatter is the resolution at the default bases; recompute after retuning."
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "color-mix(in oklch, var(--ink) 74%, var(--lichen))",
+        "editableBase": false,
+        "note": "Hex in frontmatter is the resolution at the default bases; recompute after retuning."
+      },
+      "leaf": {
+        "role": "neutral",
+        "displayName": "Leaf",
+        "canonical": "color-mix(in oklch, var(--lichen) 18%, white)",
+        "editableBase": false,
+        "note": "Hex in frontmatter is the resolution at the default bases; recompute after retuning."
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "color-mix(in oklch, var(--moss) 16%, var(--lichen))",
+        "editableBase": false,
+        "note": "Hex in frontmatter is the resolution at the default bases; recompute after retuning."
+      },
+      "rule-soft": {
+        "role": "neutral",
+        "displayName": "Rule Soft",
+        "canonical": "color-mix(in oklch, var(--moss) 8%, var(--lichen))",
+        "editableBase": false,
+        "note": "Hex in frontmatter is the resolution at the default bases; recompute after retuning."
+      },
+      "moss-deep": {
+        "role": "primary",
+        "displayName": "Moss Deep",
+        "canonical": "color-mix(in oklch, var(--moss) 82%, black)",
+        "editableBase": false,
+        "note": "Hex in frontmatter is the resolution at the default bases; recompute after retuning."
+      },
+      "on-moss": {
+        "role": "neutral",
+        "displayName": "On Moss",
+        "canonical": "color-mix(in oklch, var(--lichen) 92%, var(--amber))",
+        "editableBase": false,
+        "note": "Hex in frontmatter is the resolution at the default bases; recompute after retuning."
+      },
+      "on-moss-muted": {
+        "role": "neutral",
+        "displayName": "On Moss Muted",
+        "canonical": "color-mix(in oklch, var(--on-moss) 74%, var(--moss))",
+        "editableBase": false,
+        "note": "Hex in frontmatter is the resolution at the default bases; recompute after retuning."
+      },
+      "amber-ink": {
+        "role": "tertiary",
+        "displayName": "Amber Ink",
+        "canonical": "color-mix(in oklch, var(--amber) 48%, var(--ink))",
+        "editableBase": false,
+        "note": "Hex in frontmatter is the resolution at the default bases; recompute after retuning."
+      },
+      "amber-wash": {
+        "role": "tertiary",
+        "displayName": "Amber Wash",
+        "canonical": "color-mix(in oklch, var(--amber) 22%, white)",
+        "editableBase": false,
+        "note": "Hex in frontmatter is the resolution at the default bases; recompute after retuning."
+      },
+      "foxglove-wash": {
+        "role": "secondary",
+        "displayName": "Foxglove Wash",
+        "canonical": "color-mix(in oklch, var(--foxglove) 10%, white)",
+        "editableBase": false,
+        "note": "Hex in frontmatter is the resolution at the default bases; recompute after retuning."
+      },
+      "toadstool-deep": {
+        "role": "accent",
+        "displayName": "Toadstool Deep",
+        "canonical": "color-mix(in oklch, var(--toadstool) 82%, black)",
+        "editableBase": false,
+        "note": "Hex in frontmatter is the resolution at the default bases; recompute after retuning."
+      },
+      "danger-wash": {
+        "role": "accent",
+        "displayName": "Danger Wash",
+        "canonical": "color-mix(in oklch, var(--toadstool) 12%, white)",
+        "editableBase": false,
+        "note": "Hex in frontmatter is the resolution at the default bases; recompute after retuning."
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The hero's \"Nivel N\" only."
+      },
+      "level-title": {
+        "displayName": "Level Title",
+        "purpose": "Level title in Tangerine 700, foxglove. Tangerine is a latin-only subset: never set text containing ă, ș or ț in it."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles (h1)."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "\"Realm of Pages\" on the login header and the rail (1.85rem there)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel headings (h2)."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Item headings inside panels (h3)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraphs, system UI with tabular numerals."
+      },
+      "nav": {
+        "displayName": "Nav",
+        "purpose": "Rail tabs."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Tags."
+      }
+    },
+    "fonts": [
+      {
+        "family": "Viaoda Libre",
+        "weight": 400,
+        "files": [
+          "fonts/viaoda-libre-400-latin.woff2",
+          "fonts/viaoda-libre-400-latin-ext.woff2"
+        ],
+        "preloaded": "latin subset"
+      },
+      {
+        "family": "Tangerine",
+        "weight": 700,
+        "files": [
+          "fonts/tangerine-700-latin.woff2"
+        ],
+        "coverage": "latin only; no ă, ș, ț"
+      }
+    ],
+    "shadows": [
+      {
+        "name": "firefly-halo",
+        "value": "0 0 0 4px color-mix(in oklch, var(--amber) 28%, transparent)",
+        "purpose": "Lit streak fireflies only; a glow, not elevation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "The single easing for every transition and animation."
+      },
+      {
+        "name": "hover",
+        "value": ".2s to .25s",
+        "purpose": "Button, tab and input colour changes."
+      },
+      {
+        "name": "vine-fill",
+        "value": "width .9s",
+        "purpose": "Vine stem growing to the XP percentage."
+      },
+      {
+        "name": "grow-vine",
+        "value": "1.1s keyframes: scaleX 0 to 1, then fade",
+        "purpose": "Amber sweep across the vine on an unseen level-up."
+      },
+      {
+        "name": "award",
+        "value": ".6s keyframes: rise .5rem and fade in",
+        "purpose": "Success feedback and the level-up badge arriving."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Removes all animations and transitions; hides the level-up sweep."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "rail",
+        "value": "760px",
+        "purpose": "Rail collapses to a top bar; tabs scroll horizontally."
+      },
+      {
+        "name": "hero",
+        "value": "700px",
+        "purpose": "Hero stacks; current book moves under the vine."
+      },
+      {
+        "name": "community",
+        "value": "900px",
+        "purpose": "Community two-column layout collapses; events panel no longer sticky."
+      },
+      {
+        "name": "dashboard",
+        "value": "1000px",
+        "purpose": "Dashboard two columns collapse to one."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Toadstool pill for the main action of a form or row.",
+      "html": "<div class=\"ds-root\"><button class=\"ds-btn\">Salvează progresul</button></div>",
+      "css": ".ds-root{--moss:#2f4a2c;--foxglove:#7a3e8c;--amber:#e3b341;--toadstool:#b4432e;--lichen:#e4e9df;--ink:color-mix(in oklch,var(--moss) 55%,black);--muted:color-mix(in oklch,var(--ink) 74%,var(--lichen));--leaf:color-mix(in oklch,var(--lichen) 18%,white);--rule:color-mix(in oklch,var(--moss) 16%,var(--lichen));--rule-soft:color-mix(in oklch,var(--moss) 8%,var(--lichen));--on-moss:color-mix(in oklch,var(--lichen) 92%,var(--amber));--moss-deep:color-mix(in oklch,var(--moss) 82%,black);--amber-ink:color-mix(in oklch,var(--amber) 48%,var(--ink));--amber-wash:color-mix(in oklch,var(--amber) 22%,white);--foxglove-wash:color-mix(in oklch,var(--foxglove) 10%,white);--toadstool-deep:color-mix(in oklch,var(--toadstool) 82%,black);--ease:cubic-bezier(.16,1,.3,1);font:400 1rem/1.5 system-ui,\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)} .ds-btn{cursor:pointer;font:600 1rem/1.5 system-ui,sans-serif;padding:.6rem 1.1rem;border-radius:999px;border:1px solid transparent;color:#fff;background:var(--toadstool);transition:background .2s var(--ease),transform .2s var(--ease)}.ds-btn:hover{background:var(--toadstool-deep)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--foxglove);outline-offset:2px}.ds-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Leaf pill for secondary actions; turns foxglove when pressed as a toggle.",
+      "html": "<div class=\"ds-root\"><button class=\"ds-btn2\">Vezi cărți</button> <button class=\"ds-btn2\" aria-pressed=\"true\">Retrage aprecierea · 3</button></div>",
+      "css": ".ds-root{--moss:#2f4a2c;--foxglove:#7a3e8c;--amber:#e3b341;--toadstool:#b4432e;--lichen:#e4e9df;--ink:color-mix(in oklch,var(--moss) 55%,black);--muted:color-mix(in oklch,var(--ink) 74%,var(--lichen));--leaf:color-mix(in oklch,var(--lichen) 18%,white);--rule:color-mix(in oklch,var(--moss) 16%,var(--lichen));--rule-soft:color-mix(in oklch,var(--moss) 8%,var(--lichen));--on-moss:color-mix(in oklch,var(--lichen) 92%,var(--amber));--moss-deep:color-mix(in oklch,var(--moss) 82%,black);--amber-ink:color-mix(in oklch,var(--amber) 48%,var(--ink));--amber-wash:color-mix(in oklch,var(--amber) 22%,white);--foxglove-wash:color-mix(in oklch,var(--foxglove) 10%,white);--toadstool-deep:color-mix(in oklch,var(--toadstool) 82%,black);--ease:cubic-bezier(.16,1,.3,1);font:400 1rem/1.5 system-ui,\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)} .ds-btn2{cursor:pointer;font:600 1rem/1.5 system-ui,sans-serif;padding:.6rem 1.1rem;border-radius:999px;border:1px solid var(--rule);color:var(--moss);background:var(--leaf);transition:background .2s var(--ease),transform .2s var(--ease)}.ds-btn2:hover{background:var(--rule-soft)}.ds-btn2:active{transform:translateY(1px)}.ds-btn2:focus-visible{outline:2px solid var(--foxglove);outline-offset:2px}.ds-btn2[aria-pressed=\"true\"]{background:var(--foxglove-wash);color:var(--foxglove);border-color:color-mix(in oklch,var(--foxglove) 40%,white)}"
+    },
+    {
+      "name": "Moss Rail",
+      "kind": "nav",
+      "refersTo": "rail",
+      "description": "Sticky moss navigation rail with pill tabs; becomes a scrolling top bar under 760px.",
+      "html": "<div class=\"ds-root\"><nav class=\"ds-rail\"><a class=\"ds-brand\" href=\"#\">Realm of Pages</a><div class=\"ds-tabs\"><a href=\"#\" class=\"active\" aria-current=\"page\">Panou</a><a href=\"#\">Jurnal</a><a href=\"#\">Bibliotecă</a><a href=\"#\">Comunitate</a></div><div class=\"ds-who\"><span class=\"ds-avatar\">C</span><span><strong>cititor1</strong>Cititor</span></div></nav></div>",
+      "css": ".ds-root{--moss:#2f4a2c;--foxglove:#7a3e8c;--amber:#e3b341;--toadstool:#b4432e;--lichen:#e4e9df;--ink:color-mix(in oklch,var(--moss) 55%,black);--muted:color-mix(in oklch,var(--ink) 74%,var(--lichen));--leaf:color-mix(in oklch,var(--lichen) 18%,white);--rule:color-mix(in oklch,var(--moss) 16%,var(--lichen));--rule-soft:color-mix(in oklch,var(--moss) 8%,var(--lichen));--on-moss:color-mix(in oklch,var(--lichen) 92%,var(--amber));--moss-deep:color-mix(in oklch,var(--moss) 82%,black);--amber-ink:color-mix(in oklch,var(--amber) 48%,var(--ink));--amber-wash:color-mix(in oklch,var(--amber) 22%,white);--foxglove-wash:color-mix(in oklch,var(--foxglove) 10%,white);--toadstool-deep:color-mix(in oklch,var(--toadstool) 82%,black);--ease:cubic-bezier(.16,1,.3,1);font:400 1rem/1.5 system-ui,\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)} .ds-rail{display:flex;flex-direction:column;gap:1.5rem;width:15rem;padding:1.8rem 1rem 1.2rem;background:var(--moss);color:var(--on-moss)}.ds-brand{font:400 1.85rem/1.05 \"Viaoda Libre\",Georgia,serif;color:var(--on-moss);text-decoration:none;padding:0 .6rem;letter-spacing:-.01em}.ds-tabs{display:grid;gap:.2rem}.ds-tabs a{display:block;padding:.62rem .9rem;border-radius:999px;font:550 .98rem/1.3 system-ui,sans-serif;color:var(--on-moss);text-decoration:none;transition:background .25s var(--ease),color .25s var(--ease)}.ds-tabs a:hover{background:color-mix(in oklch,var(--moss) 80%,white)}.ds-tabs a:focus-visible{outline:2px solid var(--foxglove);outline-offset:2px}.ds-tabs a.active{background:var(--lichen);color:var(--moss)}.ds-who{display:flex;align-items:center;gap:.6rem;font-size:.92rem;color:color-mix(in oklch,var(--on-moss) 74%,var(--moss));border-top:1px solid color-mix(in oklch,var(--on-moss) 22%,transparent);padding-top:1rem}.ds-who strong{display:block;color:var(--on-moss);font-weight:600}.ds-avatar{display:grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--amber);color:var(--moss-deep);font-weight:700}"
+    },
+    {
+      "name": "Leaf Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Flat leaf surface on lichen ground for every content block.",
+      "html": "<div class=\"ds-root ds-ground\"><section class=\"ds-panel\"><h2>Notificări</h2><div class=\"ds-row\">Ai terminat „Crimă și pedeapsă”.</div><div class=\"ds-row\">Recenzia ta a fost aprobată.</div></section></div>",
+      "css": ".ds-root{--moss:#2f4a2c;--foxglove:#7a3e8c;--amber:#e3b341;--toadstool:#b4432e;--lichen:#e4e9df;--ink:color-mix(in oklch,var(--moss) 55%,black);--muted:color-mix(in oklch,var(--ink) 74%,var(--lichen));--leaf:color-mix(in oklch,var(--lichen) 18%,white);--rule:color-mix(in oklch,var(--moss) 16%,var(--lichen));--rule-soft:color-mix(in oklch,var(--moss) 8%,var(--lichen));--on-moss:color-mix(in oklch,var(--lichen) 92%,var(--amber));--moss-deep:color-mix(in oklch,var(--moss) 82%,black);--amber-ink:color-mix(in oklch,var(--amber) 48%,var(--ink));--amber-wash:color-mix(in oklch,var(--amber) 22%,white);--foxglove-wash:color-mix(in oklch,var(--foxglove) 10%,white);--toadstool-deep:color-mix(in oklch,var(--toadstool) 82%,black);--ease:cubic-bezier(.16,1,.3,1);font:400 1rem/1.5 system-ui,\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)} .ds-ground{background:var(--lichen);padding:1rem}.ds-panel{padding:1.5rem 1.6rem;border:1px solid var(--rule);border-radius:16px;background:var(--leaf)}.ds-panel h2{font:400 1.6rem/1.12 \"Viaoda Libre\",Georgia,serif;color:var(--moss);margin:0 0 .9rem}.ds-row{padding:.7rem 0;border-top:1px solid var(--rule-soft);color:var(--muted)}.ds-row:first-of-type{border-top-color:var(--rule)}"
+    },
+    {
+      "name": "Tags",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Pill labels; earned tags carry a filled amber leaf, book-card tags turn foxglove.",
+      "html": "<div class=\"ds-root\"><span class=\"ds-tag\">Gen blocat</span> <span class=\"ds-tag earned\">Recompensă primită</span> <span class=\"ds-tag book\">În lectură</span></div>",
+      "css": ".ds-root{--moss:#2f4a2c;--foxglove:#7a3e8c;--amber:#e3b341;--toadstool:#b4432e;--lichen:#e4e9df;--ink:color-mix(in oklch,var(--moss) 55%,black);--muted:color-mix(in oklch,var(--ink) 74%,var(--lichen));--leaf:color-mix(in oklch,var(--lichen) 18%,white);--rule:color-mix(in oklch,var(--moss) 16%,var(--lichen));--rule-soft:color-mix(in oklch,var(--moss) 8%,var(--lichen));--on-moss:color-mix(in oklch,var(--lichen) 92%,var(--amber));--moss-deep:color-mix(in oklch,var(--moss) 82%,black);--amber-ink:color-mix(in oklch,var(--amber) 48%,var(--ink));--amber-wash:color-mix(in oklch,var(--amber) 22%,white);--foxglove-wash:color-mix(in oklch,var(--foxglove) 10%,white);--toadstool-deep:color-mix(in oklch,var(--toadstool) 82%,black);--ease:cubic-bezier(.16,1,.3,1);font:400 1rem/1.5 system-ui,\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)} .ds-tag{display:inline-flex;align-items:center;gap:.4rem;color:var(--moss);background:var(--rule-soft);padding:.28rem .7rem;border-radius:999px;font:600 .85rem/1.3 system-ui,sans-serif}.ds-tag.earned{color:var(--amber-ink);background:var(--amber-wash)}.ds-tag.earned::before{content:\"\";width:.7rem;height:.5rem;border-radius:0 100% 0 100%;background:var(--amber);flex:none}.ds-tag.book{color:var(--foxglove);background:var(--foxglove-wash)}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "White field with rule border and foxglove focus; label stacks above in muted.",
+      "html": "<div class=\"ds-root\"><label class=\"ds-label\">Total pagini citite <input class=\"ds-input\" type=\"number\" value=\"120\"></label></div>",
+      "css": ".ds-root{--moss:#2f4a2c;--foxglove:#7a3e8c;--amber:#e3b341;--toadstool:#b4432e;--lichen:#e4e9df;--ink:color-mix(in oklch,var(--moss) 55%,black);--muted:color-mix(in oklch,var(--ink) 74%,var(--lichen));--leaf:color-mix(in oklch,var(--lichen) 18%,white);--rule:color-mix(in oklch,var(--moss) 16%,var(--lichen));--rule-soft:color-mix(in oklch,var(--moss) 8%,var(--lichen));--on-moss:color-mix(in oklch,var(--lichen) 92%,var(--amber));--moss-deep:color-mix(in oklch,var(--moss) 82%,black);--amber-ink:color-mix(in oklch,var(--amber) 48%,var(--ink));--amber-wash:color-mix(in oklch,var(--amber) 22%,white);--foxglove-wash:color-mix(in oklch,var(--foxglove) 10%,white);--toadstool-deep:color-mix(in oklch,var(--toadstool) 82%,black);--ease:cubic-bezier(.16,1,.3,1);font:400 1rem/1.5 system-ui,\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)} .ds-label{display:grid;gap:.3rem;color:var(--muted);font-size:.94rem;max-width:16rem}.ds-input{font:inherit;width:100%;padding:.6rem .75rem;color:var(--ink);background:#fff;border:1px solid var(--rule);border-radius:10px;transition:border-color .2s var(--ease)}.ds-input:hover{border-color:color-mix(in oklch,var(--moss) 35%,var(--lichen))}.ds-input:focus-visible{outline:2px solid var(--foxglove);outline-offset:0;border-color:var(--foxglove)}"
+    },
+    {
+      "name": "Vine XP Bar",
+      "kind": "custom",
+      "refersTo": "vine",
+      "description": "Signature: the level as a growing vine, one leaf per 10% of XP, amber leaf at the growing tip.",
+      "html": "<div class=\"ds-root\"><p class=\"ds-xp\"><strong>800 / 1000 XP</strong></p><div class=\"ds-vine\" role=\"progressbar\" aria-label=\"Progres XP\" aria-valuemin=\"0\" aria-valuemax=\"1000\" aria-valuenow=\"800\" style=\"--fill:80%\"><i class=\"ds-leaf on\"></i><i class=\"ds-leaf on\"></i><i class=\"ds-leaf on\"></i><i class=\"ds-leaf on\"></i><i class=\"ds-leaf on\"></i><i class=\"ds-leaf on\"></i><i class=\"ds-leaf on\"></i><i class=\"ds-leaf on\"></i><i class=\"ds-leaf\"></i><i class=\"ds-leaf\"></i></div></div>",
+      "css": ".ds-root{--moss:#2f4a2c;--foxglove:#7a3e8c;--amber:#e3b341;--toadstool:#b4432e;--lichen:#e4e9df;--ink:color-mix(in oklch,var(--moss) 55%,black);--muted:color-mix(in oklch,var(--ink) 74%,var(--lichen));--leaf:color-mix(in oklch,var(--lichen) 18%,white);--rule:color-mix(in oklch,var(--moss) 16%,var(--lichen));--rule-soft:color-mix(in oklch,var(--moss) 8%,var(--lichen));--on-moss:color-mix(in oklch,var(--lichen) 92%,var(--amber));--moss-deep:color-mix(in oklch,var(--moss) 82%,black);--amber-ink:color-mix(in oklch,var(--amber) 48%,var(--ink));--amber-wash:color-mix(in oklch,var(--amber) 22%,white);--foxglove-wash:color-mix(in oklch,var(--foxglove) 10%,white);--toadstool-deep:color-mix(in oklch,var(--toadstool) 82%,black);--ease:cubic-bezier(.16,1,.3,1);font:400 1rem/1.5 system-ui,\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)} .ds-xp{margin:0 0 .35rem}.ds-xp strong{color:var(--amber-ink);font-size:1.1rem;font-weight:650}.ds-vine{position:relative;height:2.6rem;display:grid;grid-template-columns:repeat(10,1fr);align-items:center;max-width:28rem}.ds-vine::before,.ds-vine::after{content:\"\";position:absolute;left:0;top:50%;height:3px;margin-top:-1.5px;border-radius:3px}.ds-vine::before{right:0;background:var(--rule)}.ds-vine::after{width:var(--fill,0%);background:var(--moss);transition:width .9s var(--ease)}.ds-leaf{position:relative;z-index:1;justify-self:center;width:1.15rem;height:.8rem;margin-bottom:1.05rem;border-radius:0 100% 0 100%;border:1.5px solid var(--rule);background:var(--leaf);transform:rotate(-8deg)}.ds-leaf:nth-child(even){margin:1.05rem 0 0;transform:rotate(8deg) scaleY(-1)}.ds-leaf.on{background:var(--moss);border-color:var(--moss)}.ds-leaf.on:has(+ .ds-leaf:not(.on)),.ds-leaf.on:last-of-type{background:var(--amber);border-color:var(--amber-ink)}"
+    },
+    {
+      "name": "Firefly Streak",
+      "kind": "custom",
+      "refersTo": "firefly-streak",
+      "description": "Seven streak dots: dashed outline unlit, amber with halo when lit.",
+      "html": "<div class=\"ds-root\"><div class=\"ds-streak\"><span class=\"ds-flies\" aria-hidden=\"true\"><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i></i><i></i></span><span>Streak de lectură <strong>5 zile</strong></span></div></div>",
+      "css": ".ds-root{--moss:#2f4a2c;--foxglove:#7a3e8c;--amber:#e3b341;--toadstool:#b4432e;--lichen:#e4e9df;--ink:color-mix(in oklch,var(--moss) 55%,black);--muted:color-mix(in oklch,var(--ink) 74%,var(--lichen));--leaf:color-mix(in oklch,var(--lichen) 18%,white);--rule:color-mix(in oklch,var(--moss) 16%,var(--lichen));--rule-soft:color-mix(in oklch,var(--moss) 8%,var(--lichen));--on-moss:color-mix(in oklch,var(--lichen) 92%,var(--amber));--moss-deep:color-mix(in oklch,var(--moss) 82%,black);--amber-ink:color-mix(in oklch,var(--amber) 48%,var(--ink));--amber-wash:color-mix(in oklch,var(--amber) 22%,white);--foxglove-wash:color-mix(in oklch,var(--foxglove) 10%,white);--toadstool-deep:color-mix(in oklch,var(--toadstool) 82%,black);--ease:cubic-bezier(.16,1,.3,1);font:400 1rem/1.5 system-ui,\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)} .ds-streak{display:flex;align-items:center;gap:.4rem 1rem;color:var(--muted)}.ds-streak strong{color:var(--ink);font-weight:650}.ds-flies{display:flex;gap:.5rem}.ds-flies i{width:.8rem;height:.8rem;border-radius:50%;border:1.5px dashed var(--muted)}.ds-flies i.on{border:0;background:var(--amber);box-shadow:0 0 0 4px color-mix(in oklch,var(--amber) 28%,transparent)}"
+    },
+    {
+      "name": "Level Heading",
+      "kind": "custom",
+      "refersTo": "level-title",
+      "description": "Hero heading: \"Nivel N\" in Viaoda Libre with the level title in Tangerine foxglove.",
+      "html": "<div class=\"ds-root\"><h1 class=\"ds-level\">Nivel 5 <span>Explorator al Paginilor</span></h1></div>",
+      "css": ".ds-root{--moss:#2f4a2c;--foxglove:#7a3e8c;--amber:#e3b341;--toadstool:#b4432e;--lichen:#e4e9df;--ink:color-mix(in oklch,var(--moss) 55%,black);--muted:color-mix(in oklch,var(--ink) 74%,var(--lichen));--leaf:color-mix(in oklch,var(--lichen) 18%,white);--rule:color-mix(in oklch,var(--moss) 16%,var(--lichen));--rule-soft:color-mix(in oklch,var(--moss) 8%,var(--lichen));--on-moss:color-mix(in oklch,var(--lichen) 92%,var(--amber));--moss-deep:color-mix(in oklch,var(--moss) 82%,black);--amber-ink:color-mix(in oklch,var(--amber) 48%,var(--ink));--amber-wash:color-mix(in oklch,var(--amber) 22%,white);--foxglove-wash:color-mix(in oklch,var(--foxglove) 10%,white);--toadstool-deep:color-mix(in oklch,var(--toadstool) 82%,black);--ease:cubic-bezier(.16,1,.3,1);font:400 1rem/1.5 system-ui,\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)} .ds-level{font:400 clamp(2.6rem,5vw,3.6rem)/1.12 \"Viaoda Libre\",Georgia,serif;letter-spacing:-.015em;color:var(--moss);margin:0}.ds-level span{display:block;font:700 clamp(2.5rem,4.6vw,3.4rem)/1 \"Tangerine\",\"Viaoda Libre\",serif;color:var(--foxglove);margin-top:.25rem;letter-spacing:0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Enchanted Glade",
+    "overview": "The reader's record is a quiet glade where reading makes things grow. XP grows a vine one leaf at a time, each day of the reading streak lights a firefly, and the book in hand glows foxglove purple. A moss-green rail holds the paths through the glade; the ground is cool lichen, and every block of content sits on a pale leaf. The mood is calm and kind, not triumphant: rewards land as a filled amber leaf, not as fanfare.\n\nThe world refuses the gold-framed game menu and the parchment-scroll fantasy default. There are no ornate borders, no textured paper, no metallic gradients and no stacked drop shadows. Its fantasy lives in three small, legible devices (the vine, the fireflies, the leaf-shaped state marks) and in two typefaces, Viaoda Libre for headings and Tangerine for the level title alone. Everything else is plain system UI with tabular numerals, so moderator and administrator screens inherit the glade without losing speed.\n\nThe palette is tunable by design. Five base colours are the only inputs; every other tone is mixed from them with `color-mix(in oklch, ...)` in `realm-of-pages/wwwroot/realm.css`. The user is expected to retune those five with the development colour picker, so the derived hex values below are the resolution at the default bases, not fixed values.",
+    "keyCharacteristics": [
+      "Five editable base colours (moss, foxglove, amber, toadstool, lichen); all other tones derived in oklch.",
+      "One signature component: the vine XP bar, a leaf per 10% of the level, amber at the growing tip, plus a row of seven firefly streak dots.",
+      "State is told by shape as well as colour: outline leaf for locked, filled moss leaf for grown, filled amber leaf for earned.",
+      "Each accent has one job: foxglove for the book in progress and the level title, amber for XP and earned rewards, toadstool for primary buttons.",
+      "Flat leaves on lichen ground; depth comes from tone and hairline rules, never from shadows.",
+      "Moss rail shell that collapses to a top bar with horizontally scrolling tabs under 760px."
+    ],
+    "rules": [
+      {
+        "name": "The Five Inputs Rule",
+        "body": "Only `--moss`, `--foxglove`, `--amber`, `--toadstool` and `--lichen` hold literal colour values. Any new tone is a `color-mix(in oklch, ...)` of those (with black or white), so the picker keeps retuning the whole app. A hex literal anywhere else in `realm.css` is a bug.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Job Rule",
+        "body": "Foxglove means \"the book you are reading\" and the level title; amber means XP and things earned; toadstool means the primary action. An accent never decorates. The build currently stretches this in known places (see Do's and Don'ts); do not add more.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tangerine Gate Rule",
+        "body": "Tangerine sets only text with no ă, ș or ț, and today only the level title. Anything that may carry those letters goes in Viaoda Libre or the system face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Glade Rule",
+        "body": "Depth is tone and hairline, never shadow. The firefly halo is the single permitted shadow and it means \"lit\".",
+        "section": "elevation"
+      },
+      {
+        "name": "The Leaf State Rule",
+        "body": "State is told by shape as well as colour. An outline leaf (1.5px rule or muted border, leaf fill) is locked or not yet grown; a filled moss leaf is grown; a filled amber leaf is earned or the growing tip. A dashed outline circle is an unlit firefly; a filled amber circle with its halo is a lit one.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** change colour by editing the five bases (`--moss`, `--foxglove`, `--amber`, `--toadstool`, `--lichen`) or by retuning them in the picker and pasting its \"Copiază CSS\" output into `realm.css`.",
+      "**Do** derive any new tone with `color-mix(in oklch, var(--base) N%, ...)` from those five, black or white.",
+      "**Do** show progress toward a level with the vine (one leaf per 10%, amber at the tip) and streak days with fireflies.",
+      "**Do** tell locked, grown and earned apart by shape: outline leaf, filled moss leaf, filled amber leaf.",
+      "**Do** keep foxglove for the book in progress and the level title, amber for XP and earned rewards, toadstool for primary buttons.",
+      "**Do** keep panels flat: leaf fill, 1px rule border, 16px radius.",
+      "**Do** keep the rail collapsing to a top bar with a single horizontally scrolling row of tabs under 760px."
+    ],
+    "donts": [
+      "**Don't** write a hex literal outside the five bases in `realm.css`; it escapes the picker.",
+      "**Don't** set ă, ș or ț in Tangerine; it falls back to another face mid-word.",
+      "**Don't** add drop shadows to panels, buttons or inputs; the firefly halo is the only shadow.",
+      "**Don't** use amber for decoration, generic status or emphasis that is not XP or a reward.",
+      "**Don't** use foxglove for anything that is not the current book or the level title, beyond the existing uses named in the note below.",
+      "**Don't** reach for gold frames, parchment textures, ornate borders or metallic gradients."
+    ]
+  }
+}

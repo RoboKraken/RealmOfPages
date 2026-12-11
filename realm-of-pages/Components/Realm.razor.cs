@@ -179,13 +179,18 @@ public partial class Realm
         }
     }
 
+    // The level-up band stays until the reader closes it, even across tabs.
     private void NavigateReader(string tab)
     {
-        if (page != tab)
-            unseenLevel = null;
         page = tab;
         search = string.Empty;
         journalGenreId = null;
+    }
+
+    private void OpenJournalFor(string title)
+    {
+        NavigateReader("Jurnal");
+        search = title;
     }
 
     private void ToggleRegister()
@@ -251,6 +256,10 @@ public partial class Realm
         {
             if (reader?.Journal.Any(x => x.Id == book.Id && x.Finished) == true)
                 page = "Istoric";
+            // Finishing a book levels up without a level notice, so arm the Panou band here;
+            // it plays when the reader returns to Panou and stays until closed.
+            if (result.Level is int reached)
+                unseenLevel = reached;
             var level = result.Level is int unlocked ? $" · Level Up! Nivel {unlocked}" : "";
             Show($"+{result.Xp} XP{badges}{level}");
         }
