@@ -81,18 +81,21 @@ public static class DemoData
 
     public static async Task ResetAsync(RealmDb db, ReadingCalendar calendar)
     {
-        var reader = await db.Accounts.SingleOrDefaultAsync(x => x.Username == "cititor");
+        var demoReaders = await db.Accounts.Where(x => x.Username == "cititor1" || x.Username == "cititor").ToListAsync();
         var moderator = await db.Accounts.SingleOrDefaultAsync(x => x.Username == "moderator");
         var admin = await db.Accounts.SingleOrDefaultAsync(x => x.Username == "administrator");
-        if (reader is not null) db.Accounts.Remove(reader);
+        var friend = await db.Accounts.SingleOrDefaultAsync(x => x.Username == "cititor2");
+        db.Accounts.RemoveRange(demoReaders);
         if (moderator is not null) db.Accounts.Remove(moderator);
         if (admin is not null) db.Accounts.Remove(admin);
+        if (friend is not null) db.Accounts.Remove(friend);
         await db.SaveChangesAsync();
 
-        reader = CreateAccount("cititor", Roles.Reader, "Cititor.Demo1!");
+        var reader = CreateAccount("cititor1", Roles.Reader, "cititor1");
         reader.TotalXp = 2800;
-        db.Accounts.AddRange(reader, CreateAccount("moderator", Roles.Moderator, "Moderator.Demo1!"),
-            CreateAccount("administrator", Roles.Admin, "Admin.Demo1!"));
+        db.Accounts.AddRange(reader, CreateAccount("moderator", Roles.Moderator, "moderator"),
+            CreateAccount("administrator", Roles.Admin, "administrator"),
+            CreateAccount("cititor2", Roles.Reader, "cititor2"));
         var today = calendar.Today;
         for (var offset = 1; offset <= 7; offset++)
             db.ReadingDays.Add(new ReadingDay { Account = reader, Day = today.AddDays(-offset) });

@@ -62,13 +62,14 @@ public static class RealmRewards
         return Progression.Award(account, xp);
     }
 
-    public static async Task AddAchievementAsync(RealmDb db, Account account, string name, DateOnly day)
+    public static async Task<bool> AddAchievementAsync(RealmDb db, Account account, string name, DateOnly day)
     {
         if (await db.Achievements.AnyAsync(x => x.AccountId == account.Id && x.Code == name))
-            return;
+            return false;
 
         db.Achievements.Add(new Achievement { Account = account, Code = name, AwardedOn = day });
         db.Notices.Add(new Notice { Account = account, Message = $"Insignă nouă! {name}" });
+        return true;
     }
 
     public static int RunLength(HashSet<DateOnly> days, DateOnly from)

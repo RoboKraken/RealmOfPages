@@ -8,6 +8,34 @@
     }
 </header>
 
+<div class="@(session is null ? "workspace" : "workspace with-sidebar")">
+@if (session is not null)
+{
+    <nav class="sidebar" aria-label="Navigare principală">
+        @if (session.Role == Roles.Reader)
+        {
+            @foreach (var tab in ReaderTabs)
+            {
+                <button class="@(page == tab ? "active" : "secondary")" @onclick="() => NavigateReader(tab)">@tab</button>
+            }
+        }
+        else if (session.Role == Roles.Moderator)
+        {
+            <a href="#moderare">Recenzii</a>
+            <a href="#evenimente">Evenimente</a>
+            <a href="#concursuri-moderator">Concursuri</a>
+            <a href="#provocari-moderator">Provocări</a>
+        }
+        else
+        {
+            <a href="#cereri-carti">Propuneri de cărți</a>
+            <a href="#catalog-admin">Catalog</a>
+            <a href="#conturi-admin">Conturi</a>
+            <a href="#reguli-admin">Reguli</a>
+            <a href="#genuri-admin">Genuri</a>
+        }
+    </nav>
+}
 <main>
     @if (error is not null)
     {
@@ -39,7 +67,8 @@
             @if (DemoEnabled && !register)
             {
                 <div class="row form-row">
-                    <button class="secondary" disabled="@busy" @onclick='() => SelectDemo("cititor")'>Cititor demo</button>
+                    <button class="secondary" disabled="@busy" @onclick='() => SelectDemo("cititor1")'>Cititor 1 demo</button>
+                    <button class="secondary" disabled="@busy" @onclick='() => SelectDemo("cititor2")'>Cititor 2 demo</button>
                     <button class="secondary" disabled="@busy" @onclick='() => SelectDemo("moderator")'>Moderator demo</button>
                     <button class="secondary" disabled="@busy" @onclick='() => SelectDemo("administrator")'>Administrator demo</button>
                 </div>
@@ -48,12 +77,6 @@
     }
     else if (session.Role == Roles.Reader && reader is not null)
     {
-        <nav aria-label="Cititor">
-            @foreach (var tab in ReaderTabs)
-            {
-                <button class="@(page == tab ? "active" : "secondary")" @onclick="() => page = tab">@tab</button>
-            }
-        </nav>
         @if (page == "Panou")
         {
             <section class="panel hero">
@@ -85,7 +108,7 @@
                         <span>@genre.Xp XP · @(genre.Unlocked ? "Deblocat" : $"Necesită {genre.RequiredXp} XP în genul părinte")</span>
                         @if (genre.Unlocked)
                         {
-                            <button class="secondary" @onclick='() => { journalGenreId = genre.Id; search = ""; page = "Jurnal"; }'>Vezi cărți</button>
+                            <button class="secondary" @onclick='() => { journalGenreId = genre.Id; search = ""; page = "Bibliotecă"; }'>Vezi cărți</button>
                         }
                     </div>
                 }
@@ -135,16 +158,20 @@
                 </section>
             }
         }
-        else if (page == "Jurnal")
+        else if (page is "Jurnal" or "Istoric")
         {
-            <h1>Jurnalul de lectură</h1>
+            <h1>@(page == "Jurnal" ? "Jurnalul de lectură" : "Istoric de lectură")</h1>
             <p><strong>@reader.Xp / @reader.Threshold XP</strong> · Streak de lectură <strong>@reader.Streak zile</strong></p>
             <label class="search">Caută după titlu sau autor <input @bind="search" @bind:event="oninput" placeholder="Crimă și pedeapsă" /></label>
-            @if (journalGenreId is int genreId)
+            <label class="search">Gen literar <select @bind="journalGenreId">
+                <option value="">Toate genurile</option>
+                @foreach (var genre in reader.Genres) { <option value="@genre.Id">@genre.Name</option> }
+            </select></label>
+            @if (!reader.Journal.Any(b => b.Finished == (page == "Istoric") && (journalGenreId is null || b.GenreId == journalGenreId) && Matches(b.Title, b.Author)))
             {
-                <p>@reader.Genres.FirstOrDefault(x => x.Id == genreId)?.Name <button class="secondary" @onclick="() => journalGenreId = null">Toate genurile</button></p>
+                <p>@(page == "Jurnal" ? "Nicio lectură în curs pentru această căutare." : "Nicio carte terminată pentru această căutare.")</p>
             }
-            @foreach (var book in reader.Journal.Where(b => (journalGenreId is null || journalGenreId == b.GenreId) && Matches(b.Title, b.Author)))
+            @foreach (var book in reader.Journal.Where(b => b.Finished == (page == "Istoric") && (journalGenreId is null || b.GenreId == journalGenreId) && Matches(b.Title, b.Author)))
             {
                 <article class="panel book" @key="book.Id">
                     <div class="row"><h2>@book.Title</h2><span class="tag">@(book.Finished ? "Terminată" : "În lectură")</span></div>
@@ -157,6 +184,7 @@
                     }
                     @if (!book.Finished)
                     {
+                        <p class="tag">La finalizare · +@book.CompletionXp XP @(extras?.Recommendations.Any(x => x.Incoming && x.Accepted && !x.Completed && x.BookId == book.Id) == true ? "· +50 XP bonus · Cititor la recomandare" : "")</p>
                         <form class="row form-row" @onsubmit="() => SavePages(book)" @onsubmit:preventDefault>
                             <label>Total pagini citite <input required type="number" min="@book.Pages" max="@book.TotalPages" @bind="book.DraftPages" /></label>
                             <button disabled="@busy">Salvează progresul</button>
@@ -167,7 +195,8 @@
                         @if (reviewBook == book.Id)
                         {
                             <form @onsubmit="() => SubmitReview(book.Id)" @onsubmit:preventDefault>
-                                <label>Textul recenziei <textarea required minlength="80" maxlength="10000" rows="6" @bind="reviewText"></textarea></label>
+                                <label>Textul recenziei <textarea required maxlength="10000" rows="6" @bind="reviewText"></textarea></label>
+                                <span class="tag">+50 XP la aprobarea recenziei</span>
                                 <label>Concurs <select @bind="reviewContestId">
                                     <option value="">Fără concurs</option>
                                     @foreach (var contest in community?.Contests.Where(c => c.GenreId is null || c.GenreId == book.GenreId) ?? [])
@@ -185,6 +214,15 @@
                     }
                 </article>
             }
+        }
+        else if (page == "Bibliotecă")
+        {
+            <h1>Bibliotecă</h1>
+            <label class="search">Caută după titlu sau autor <input @bind="search" @bind:event="oninput" /></label>
+            <label class="search">Gen literar <select @bind="journalGenreId">
+                <option value="">Toate genurile</option>
+                @foreach (var genre in reader.Genres) { <option value="@genre.Id">@genre.Name</option> }
+            </select></label>
             <section class="panel">
                 <h2>Catalog</h2>
                 @if (!reader.Catalog.Any(b => (journalGenreId is null || journalGenreId == b.GenreId) && Matches(b.Title, b.Author)))
@@ -193,7 +231,7 @@
                 }
                 @foreach (var book in reader.Catalog.Where(b => (journalGenreId is null || journalGenreId == b.GenreId) && Matches(b.Title, b.Author)))
                 {
-                    <div class="row"><span>@book.Title · @book.Author</span>
+                    <div class="row"><span>@book.Title · @book.Author · +@book.Xp XP la finalizare</span>
                         @if (book.Unlocked)
                         {
                             <button disabled="@busy" @onclick="() => AddBook(book.Id)">Adaugă în jurnal</button>
@@ -203,6 +241,22 @@
                             <span class="tag">Gen blocat</span>
                         }
                     </div>
+                }
+            </section>
+            <section class="panel">
+                <h2>Propune o carte</h2>
+                <p class="tag">Carte nouă aprobată · +@RealmApi.LibraryXp XP · Insignă la prima contribuție: @RealmApi.LibraryBadge</p>
+                <form class="fields" @onsubmit="SuggestBook" @onsubmit:preventDefault>
+                    <label>Titlu <input required maxlength="200" @bind="suggestionTitle" /></label>
+                    <label>Autor <input required maxlength="160" @bind="suggestionAuthor" /></label>
+                    <label>Pagini <input required type="number" min="1" max="20000" @bind="suggestionPages" /></label>
+                    <button disabled="@busy">Trimite propunerea</button>
+                </form>
+                @foreach (var suggestion in extras?.Suggestions ?? [])
+                {
+                    <p>@suggestion.Title · @suggestion.Author · @(suggestion.Approved ? "Aprobată" : "În așteptare")</p>
+                    @if (suggestion.XpAwarded > 0) { <span class="tag">+@suggestion.XpAwarded XP primite</span> }
+                    @if (suggestion.BadgeAwarded) { <span class="tag">Insignă primită · @RealmApi.LibraryBadge</span> }
                 }
             </section>
         }
@@ -300,8 +354,11 @@
         }
         else
         {
-            <h1>Recenzii din comunitate</h1>
+            <h1>Comunitate</h1>
+            <div class="community-layout">
+            <div>
             <section class="panel">
+                <h2>Recenzii din comunitate</h2>
                 @if (!reader.Published.Any()) { <p>Nu sunt recenzii validate încă.</p> }
                 @foreach (var review in reader.Published)
                 {
@@ -324,6 +381,41 @@
             </section>
             @if (social is not null)
             {
+                <section class="panel">
+                    <h2>Recomandări între prieteni</h2>
+                    <p>Când prietenul termină cartea, primești <strong>+100 XP</strong>, iar el primește <strong>+50 XP</strong>. Insignele <strong>Ambasador al lecturii</strong> și <strong>Cititor la recomandare</strong> se deblochează o singură dată.</p>
+                    <form class="fields" @onsubmit="RecommendBook" @onsubmit:preventDefault>
+                        <label>Prieten <select required @bind="recommendedFriendId">
+                            <option value="">Alege un prieten</option>
+                            @foreach (var friend in social.Friends.Where(x => x.Accepted))
+                            { <option value="@friend.Id">@friend.Username</option> }
+                        </select></label>
+                        <label>Carte terminată <select required @bind="recommendedBookId">
+                            <option value="">Alege o carte</option>
+                            @foreach (var book in reader.Journal.Where(x => x.Finished))
+                            { <option value="@book.Id">@book.Title</option> }
+                        </select></label>
+                        <button disabled="@busy">Recomandă cartea</button>
+                    </form>
+                    @foreach (var item in extras?.Recommendations ?? [])
+                    {
+                        <div class="row review">
+                            <span>@item.Title · @(item.Incoming ? $"De la {item.Username}" : $"Pentru {item.Recipient}") · @(item.Completed ? "Terminată" : item.Accepted ? "Acceptată" : "În așteptare")</span>
+                            <span class="tag">@(item.Completed ? "Recompensă primită" : "La finalizare") · @(item.Incoming ? "+50 XP · Cititor la recomandare" : "+100 XP · Ambasador al lecturii")</span>
+                            @if (item.Incoming && !item.Completed)
+                            {
+                                @if (item.Accepted)
+                                {
+                                    <button class="secondary" @onclick="() => OpenRecommendedReading(item)">Deschide în jurnal</button>
+                                }
+                                else
+                                {
+                                    <button disabled="@busy" @onclick="() => AcceptRecommendation(item)">Acceptă și adaugă în jurnal</button>
+                                }
+                            }
+                        </div>
+                    }
+                </section>
                 <section class="panel">
                     <h2>Prieteni</h2>
                     <form class="row form-row" @onsubmit="AddFriend" @onsubmit:preventDefault>
@@ -390,11 +482,33 @@
                     }
                 </section>
             }
+            </div>
+            <aside class="panel events-panel" aria-label="Evenimente de lectură">
+                <h2>Evenimente</h2>
+                @if (extras?.Events.Count == 0) { <p>Niciun eveniment programat.</p> }
+                @foreach (var item in extras?.Events ?? [])
+                {
+                    <article class="review">
+                        <h3>@item.Title</h3>
+                        <p>@item.Day.ToString("dd.MM.yyyy") · @item.Description</p>
+                        @if (item.Xp > 0)
+                        {
+                            <p><span class="tag">@(item.Joined ? "Recompensă primită" : "La confirmare") · +@item.Xp XP · Insignă: @item.Badge</span></p>
+                        }
+                        <progress value="@item.Occupied" max="@item.Capacity" aria-label="Locuri ocupate"></progress>
+                        <p>@item.Occupied / @item.Capacity locuri ocupate</p>
+                        <button disabled="@(busy || item.Joined || item.Occupied >= item.Capacity)" @onclick="() => JoinEvent(item)">
+                            @(item.Joined ? "Participare confirmată" : item.Occupied >= item.Capacity ? "Locuri epuizate" : "Confirmă participarea")
+                        </button>
+                    </article>
+                }
+            </aside>
+            </div>
         }
     }
     else if (session.Role == Roles.Moderator)
     {
-        <h1>Panou de moderare</h1>
+        <h1 id="moderare">Panou de moderare</h1>
         <section class="panel">
             <h2>Recenzii în așteptare <span class="tag">@queue.Count</span></h2>
             @if (queue.Count == 0) { <p>Coada este goală.</p> }
@@ -417,9 +531,25 @@
                 </article>
             }
         </section>
+        <section class="panel" id="evenimente">
+            <h2>Evenimente</h2>
+            @foreach (var item in plannedEvents)
+            {
+                <p>@item.Title · @item.Day.ToString("dd.MM.yyyy") · @item.Occupied / @item.Capacity locuri ocupate · +@item.Xp XP · @item.Badge</p>
+            }
+            <form class="fields" @onsubmit="PublishEvent" @onsubmit:preventDefault>
+                <label>Titlu <input required minlength="3" maxlength="150" @bind="eventTitle" /></label>
+                <label>Descriere <textarea required minlength="5" maxlength="3000" @bind="eventDescription"></textarea></label>
+                <label>Dată <input required type="date" @bind="eventDay" /></label>
+                <label>Locuri <input required type="number" min="1" max="10000" @bind="eventCapacity" /></label>
+                <label>Recompensă XP <input required type="number" min="1" max="1000" @bind="eventXp" /></label>
+                <label>Insignă <input required minlength="2" maxlength="100" @bind="eventBadge" /></label>
+                <button disabled="@busy">Publică evenimentul</button>
+            </form>
+        </section>
         @if (contestManagement is not null)
         {
-            <section class="panel">
+            <section class="panel" id="concursuri-moderator">
                 <h2>Gestionarea concursurilor și premiilor</h2>
                 @foreach (var contest in contestManagement.Contests)
                 {
@@ -460,7 +590,7 @@
                 }
             </section>
         }
-        <section class="panel">
+        <section class="panel" id="provocari-moderator">
             <h2>Provocări de lectură</h2>
             @foreach (var challenge in challenges)
             {
@@ -479,7 +609,28 @@
     else if (session.Role == Roles.Admin && admin is not null)
     {
         <h1>Panou de administrare</h1>
-        <section class="panel">
+        <section class="panel" id="cereri-carti">
+            <h2>Propuneri de cărți</h2>
+            @if (pendingSuggestions.Count == 0) { <p>Nu sunt propuneri în așteptare.</p> }
+            @foreach (var item in pendingSuggestions)
+            {
+                <p>Propusă de @item.Username</p>
+                <form class="fields" @onsubmit="() => ApproveSuggestion(item)" @onsubmit:preventDefault>
+                    <label>Titlu <input required maxlength="200" @bind="item.Title" /></label>
+                    <label>Autor <input required maxlength="160" @bind="item.Author" /></label>
+                    <label>Pagini <input required type="number" min="1" max="20000" @bind="item.Pages" /></label>
+                    <label>Gen <select @bind="item.GenreId">
+                        <option value="">Fără gen</option>
+                        @foreach (var genre in admin.Genres) { <option value="@genre.Id">@genre.Name</option> }
+                    </select></label>
+                    <label>Complexitate <select @bind="item.ComplexityId">
+                        @foreach (var complexity in admin.Complexities) { <option value="@complexity.Id">@complexity.Name</option> }
+                    </select></label>
+                    <button disabled="@busy">Aprobă și adaugă în bibliotecă</button>
+                </form>
+            }
+        </section>
+        <section class="panel" id="catalog-admin">
             <h2>Catalog de cărți</h2>
             <button class="secondary" disabled="@busy" @onclick="() => EditBook(null)">Adaugă o carte</button>
             @foreach (var book in admin.Books)
@@ -512,7 +663,7 @@
                 </form>
             }
         </section>
-        <section class="panel">
+        <section class="panel" id="reguli-admin">
             <h2>Reguli de inactivitate</h2>
             <form class="fields" @onsubmit="() => SavePolicy(admin.Settings)" @onsubmit:preventDefault>
                 <label>Zile până la înghețare <input required type="number" min="2" max="365" @bind="admin.Settings.FreezeAfterDays" /></label>
@@ -520,7 +671,7 @@
                 <button disabled="@busy">Salvează regulile</button>
             </form>
         </section>
-        <section class="panel">
+        <section class="panel" id="conturi-admin">
             <h2>Conturi</h2>
             @foreach (var user in admin.Users)
             {
@@ -544,7 +695,7 @@
                 </form>
             }
         </section>
-        <section class="panel">
+        <section class="panel" id="genuri-admin">
             <h2>Arborele genurilor literare</h2>
             @foreach (var item in admin.Genres)
             {
@@ -572,3 +723,4 @@
         </section>
     }
 </main>
+</div>

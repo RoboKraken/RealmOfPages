@@ -62,6 +62,16 @@ public static partial class RealmApi
             WriteAsync(db, () => SubmitReviewAsync(bookId, input, AccountId(user), calendar.Today, db)));
         MapReaderFeatures(reader);
         MapSocialFeatures(reader);
+        reader.MapPost("/level-animation", (ClaimsPrincipal user, RealmDb db) =>
+            WriteAsync(db, async () =>
+            {
+                var id = AccountId(user);
+                var pending = db.Notices.Where(x => x.AccountId == id && x.Level != null && !x.LevelAnimationShown && !x.Seen);
+                var level = await pending.OrderByDescending(x => x.Id).Select(x => x.Level).FirstOrDefaultAsync();
+                if (level.HasValue)
+                    await pending.ExecuteUpdateAsync(items => items.SetProperty(x => x.LevelAnimationShown, true));
+                return Results.Ok(new { level });
+            }));
         reader.MapPost("/notices/{noticeId:int}/read", (int noticeId, ClaimsPrincipal user, RealmDb db) =>
             WriteAsync(db, async () =>
             {
@@ -98,6 +108,7 @@ public static partial class RealmApi
 
         var admin = api.MapGroup("/admin").RequireAuthorization(policy => policy.RequireRole(Roles.Admin));
         MapCatalogManagement(admin);
+        MapMentorFeatures(reader, moderator, admin);
         admin.MapGet("/", async (RealmDb db) => Results.Ok(new
         {
             users = await db.Accounts.OrderBy(x => x.Username).Select(x => new { x.Id, x.Username, x.Role, x.Blocked }).ToListAsync(),
@@ -210,7 +221,7 @@ public static partial class RealmApi
         var (level, xp, threshold, title) = Progression.At(account.TotalXp);
         var genres = await GenreProgressAsync(db, id);
         var catalog = await db.Books.Where(book => !db.Readings.Any(x => x.AccountId == id && x.BookId == book.Id))
-            .OrderBy(x => x.Title).Select(x => new { x.Id, x.Title, x.Author, x.GenreId }).ToListAsync();
+            .OrderBy(x => x.Title).Select(x => new { x.Id, x.Title, x.Author, x.GenreId, x.BaseXp, x.Complexity.Coefficient }).ToListAsync();
 
         return Results.Ok(new
         {
@@ -222,6 +233,7 @@ public static partial class RealmApi
                     x.StartedOn, x.FinishedOn, x.Book.GenreId, x.EarnedXp })
                 .ToListAsync(),
             catalog = catalog.Select(x => new { x.Id, x.Title, x.Author, x.GenreId,
+                Xp = (int)Math.Round(x.BaseXp * x.Coefficient, MidpointRounding.AwayFromZero),
                 Unlocked = x.GenreId is not int genreId || GenreUnlocked(genreId, genres) }),
             reviews = await db.Reviews.Where(x => x.AccountId == id).OrderByDescending(x => x.Id)
                 .Select(x => new { Id = x.BookId, x.Book.Title, x.Content, x.Status, x.Reason,
@@ -304,6 +316,9 @@ public static partial class RealmApi
             reading.FinishedOn = today;
             reading.EarnedXp = xp = Progression.BookXp(reading.Book);
             level = RealmRewards.Credit(db, reading.Account, xp, today, "Carte terminată");
+            var recommendation = await RewardRecommendationAsync(db, reading, today);
+            xp += recommendation.Xp;
+            level = recommendation.Level ?? level;
             var week = ReadingCalendar.WeekOf(today);
             badge = await otherFinished.CountAsync(x => x.FinishedOn >= week && x.FinishedOn <= today) >= 2 &&
                 !await db.Badges.AnyAsync(x => x.AccountId == accountId && x.Week == week);
@@ -341,8 +356,10 @@ public static partial class RealmApi
     private static async Task<IResult> SubmitReviewAsync(int bookId, ReviewInput input, int accountId, DateOnly today, RealmDb db)
     {
         var content = input.Content?.Trim();
-        if (content is null || content.Length is < 80 or > 10000)
-            return Bad("Recenzia trebuie să aibă între 80 și 10.000 de caractere.");
+        if (string.IsNullOrEmpty(content))
+            return Bad("Scrie textul recenziei.");
+        if (content.Length > 10000)
+            return Bad("Recenzia poate avea cel mult 10.000 de caractere.");
         var reading = await db.Readings.Include(x => x.Book).SingleOrDefaultAsync(x => x.BookId == bookId && x.AccountId == accountId);
         if (reading?.FinishedOn is null)
             return Bad("Poți trimite o recenzie după ce ai terminat cartea.");

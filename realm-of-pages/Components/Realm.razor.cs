@@ -12,13 +12,14 @@ public partial class Realm
     [Inject] private IConfiguration Configuration { get; set; } = null!;
     [Inject] private IWebHostEnvironment HostEnvironment { get; set; } = null!;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-    private static readonly string[] ReaderTabs = ["Panou", "Jurnal", "Profil", "Concursuri", "Clasament", "Comunitate"];
+    private static readonly string[] ReaderTabs = ["Panou", "Jurnal", "Bibliotecă", "Istoric", "Profil", "Concursuri", "Clasament", "Comunitate"];
 
     private bool loading = true, busy, register;
     private string username = "", password = "", page = "Panou", search = "", reviewText = "", challengeTitle = "";
     private string email = "";
     private bool DemoEnabled => HostEnvironment.IsDevelopment() && Configuration.GetValue<bool>("Demo:Enabled");
     private int? reviewBook, rejectReview, unseenLevel;
+    private bool checkLevelAnimation;
     private int? journalGenreId;
     private string? feedback, error;
     private int feedbackVersion;
@@ -36,16 +37,35 @@ public partial class Realm
         challengeStarts = Calendar.Today;
         challengeEnds = challengeStarts.AddDays(7);
         contestStarts = challengeStarts;
+        eventDay = Calendar.Today.AddDays(1);
         contestEnds = challengeEnds;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender)
-            return;
-        await Run(LoadSession);
-        loading = false;
-        StateHasChanged();
+        if (firstRender)
+        {
+            await Run(LoadSession);
+            loading = false;
+            StateHasChanged();
+        }
+        else if (!busy && checkLevelAnimation && session?.Role == Roles.Reader && page == "Panou")
+        {
+            checkLevelAnimation = false;
+            try
+            {
+                var result = await Request<LevelAnimation>("reader/level-animation", "POST");
+                if (result?.Level is int level && page == "Panou")
+                {
+                    unseenLevel = level;
+                    StateHasChanged();
+                }
+            }
+            catch (Exception exception) when (exception is RequestError or JSException)
+            {
+                // A failed request can be retried on the next reader refresh.
+            }
+        }
     }
 
     private async Task Run(Func<Task> action)
@@ -106,6 +126,7 @@ public partial class Realm
         reviewText = "";
         rejectReview = null;
         unseenLevel = null;
+        checkLevelAnimation = false;
         reader = null;
         admin = null;
         queue = [];
@@ -119,6 +140,10 @@ public partial class Realm
         contestManagement = null;
         reviewContestId = null;
         editedBook = null;
+        extras = null;
+        plannedEvents = [];
+        pendingSuggestions = [];
+        recommendedBookId = recommendedFriendId = null;
         await Reload();
     }
 
@@ -130,22 +155,37 @@ public partial class Realm
                 reader = await Request<ReaderView>("reader");
                 community = await Request<CommunityView>("reader/community");
                 social = await Request<SocialView>("reader/social");
+                extras = await Request<ReaderExtras>("reader/extras");
                 if (reader is not null)
                 {
                     foreach (var book in reader.Journal)
                         book.DraftPages = book.Pages;
-                    unseenLevel = reader.Notices.FirstOrDefault(n => !n.Seen && n.Level.HasValue)?.Level;
+                    checkLevelAnimation = true;
                 }
                 break;
             case Roles.Moderator:
                 queue = await Request<List<QueueReview>>("moderation/reviews") ?? [];
                 challenges = await Request<List<Challenge>>("moderation/challenges") ?? [];
                 contestManagement = await Request<ModeratorContests>("moderation/contests");
+                plannedEvents = await Request<List<EventView>>("moderation/events") ?? [];
                 break;
             case Roles.Admin:
                 admin = await Request<AdminView>("admin");
+                pendingSuggestions = await Request<List<SuggestionView>>("admin/suggestions") ?? [];
+                foreach (var suggestion in pendingSuggestions)
+                    suggestion.ComplexityId = admin?.Complexities.FirstOrDefault(x => x.Name == "Medie")?.Id
+                        ?? admin?.Complexities.FirstOrDefault()?.Id ?? 0;
                 break;
         }
+    }
+
+    private void NavigateReader(string tab)
+    {
+        if (page != tab)
+            unseenLevel = null;
+        page = tab;
+        search = string.Empty;
+        journalGenreId = null;
     }
 
     private void ToggleRegister()
@@ -170,12 +210,7 @@ public partial class Realm
     private void SelectDemo(string name)
     {
         username = name;
-        password = name switch
-        {
-            "cititor" => "Cititor.Demo1!",
-            "moderator" => "Moderator.Demo1!",
-            _ => "Admin.Demo1!"
-        };
+        password = name;
     }
 
     private Task Logout() => Run(async () =>
@@ -199,21 +234,28 @@ public partial class Realm
     {
         await Request<object>($"reader/journal/{id}", "POST");
         await Reload();
+        page = "Jurnal";
         Show("Cartea a fost adăugată în jurnal.");
     });
 
     private Task SavePages(JournalBook book) => Run(async () =>
     {
+        var previousBadges = reader?.Achievements.Select(x => x.Code).ToHashSet() ?? [];
         var result = await Request<PageResult>($"reader/journal/{book.Id}", "PUT", new { pages = book.DraftPages });
         await Reload();
+        var newBadges = reader?.Achievements.Where(x => !previousBadges.Contains(x.Code)).Select(x => x.Code).ToList() ?? [];
+        if (result?.Badge == true)
+            newBadges.Add("Trei cărți într-o săptămână");
+        var badges = newBadges.Count > 0 ? $" · Insigne: {string.Join(", ", newBadges)}" : "";
         if (result?.Xp > 0)
         {
-            var badge = result.Badge ? " · Insignă nouă! Trei cărți într-o săptămână" : "";
+            if (reader?.Journal.Any(x => x.Id == book.Id && x.Finished) == true)
+                page = "Istoric";
             var level = result.Level is int unlocked ? $" · Level Up! Nivel {unlocked}" : "";
-            Show($"+{result.Xp} XP{badge}{level}");
+            Show($"+{result.Xp} XP{badges}{level}");
         }
         else
-            Show("Progresul a fost salvat.");
+            Show($"Progresul a fost salvat.{badges}");
     });
 
     private void OpenReview(int id)
@@ -293,7 +335,7 @@ public partial class Realm
     private static string ReviewStatus(string status) => status switch
     {
         "Pending" => "În așteptare… +50 XP bonus la validare",
-        "Approved" => "Validată",
+        "Approved" => "Validată · +50 XP primite",
         _ => "Respinsă"
     };
 
@@ -315,11 +357,13 @@ public partial class Realm
     private sealed record ApiReply(int Status, JsonElement Data);
     private sealed record Session(string Username, string Role);
     private sealed record PageResult(int Xp, bool Badge, int? Level);
-    private sealed record CatalogBook(int Id, string Title, string Author, int? GenreId, bool Unlocked);
+    private sealed record LevelAnimation(int? Level);
+    private sealed record CatalogBook(int Id, string Title, string Author, int? GenreId, bool Unlocked, int Xp);
     private sealed record JournalBook(int Id, string Title, string Author, int Pages, int TotalPages, string Complexity,
-        decimal Coefficient, bool Finished, DateOnly? StartedOn, DateOnly? FinishedOn, int? GenreId, int EarnedXp)
+        decimal Coefficient, bool Finished, DateOnly? StartedOn, DateOnly? FinishedOn, int? GenreId, int EarnedXp, int BaseXp)
     {
         public int DraftPages { get; set; }
+        public int CompletionXp => (int)Math.Round(BaseXp * Coefficient, MidpointRounding.AwayFromZero);
     }
     private sealed record ReaderReview(int Id, string Title, string Content, string Status, string? Reason, string? Contest);
     private sealed record PublishedReview(int Id, string Title, string Author, string Content, int Likes, bool Liked);

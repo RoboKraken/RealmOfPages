@@ -25,6 +25,10 @@ public sealed class RealmDb(DbContextOptions<RealmDb> options) : DbContext(optio
     public DbSet<ReadingGroup> Groups => Set<ReadingGroup>();
     public DbSet<GroupMember> GroupMembers => Set<GroupMember>();
     public DbSet<GroupPost> GroupPosts => Set<GroupPost>();
+    public DbSet<BookSuggestion> BookSuggestions => Set<BookSuggestion>();
+    public DbSet<BookRecommendation> Recommendations => Set<BookRecommendation>();
+    public DbSet<ReadingEvent> ReadingEvents => Set<ReadingEvent>();
+    public DbSet<EventSeat> EventSeats => Set<EventSeat>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -54,6 +58,10 @@ public sealed class RealmDb(DbContextOptions<RealmDb> options) : DbContext(optio
         model.Entity<Friendship>().HasOne(x => x.First).WithMany().HasForeignKey(x => x.FirstId);
         model.Entity<Friendship>().HasOne(x => x.Second).WithMany().HasForeignKey(x => x.SecondId);
         model.Entity<GroupMember>().HasKey(x => new { x.GroupId, x.AccountId });
+        model.Entity<EventSeat>().HasKey(x => new { x.EventId, x.AccountId });
+        model.Entity<BookRecommendation>().HasIndex(x => new { x.ReaderId, x.BookId }).IsUnique();
+        model.Entity<BookRecommendation>().HasOne(x => x.Reader).WithMany().HasForeignKey(x => x.ReaderId);
+        model.Entity<BookRecommendation>().HasOne(x => x.Sender).WithMany().HasForeignKey(x => x.SenderId);
         model.Entity<ReadingGroup>().HasOne(x => x.Genre).WithMany().HasForeignKey(x => x.GenreId)
             .OnDelete(DeleteBehavior.SetNull);
     }
@@ -142,6 +150,7 @@ public sealed class Notice
     public string Message { get; set; } = "";
     public int? Level { get; set; }
     public bool Seen { get; set; }
+    public bool LevelAnimationShown { get; set; }
 }
 
 public sealed class Genre

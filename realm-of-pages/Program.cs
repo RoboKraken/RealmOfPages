@@ -6,7 +6,9 @@ using realm_of_pages.Components;
 
 var resetDemo = args.Contains("--reset-demo");
 var builder = WebApplication.CreateBuilder(args.Where(x => x != "--reset-demo").ToArray());
-var connection = builder.Configuration.GetConnectionString("Realm")
+var demoEnabled = builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("Demo:Enabled");
+var connection = (demoEnabled ? builder.Configuration.GetConnectionString("Demo") : null)
+    ?? builder.Configuration.GetConnectionString("Realm")
     ?? throw new InvalidOperationException("Configurează ConnectionStrings:Realm pentru o bază PostgreSQL dedicată aplicației.");
 
 builder.Services.AddDbContext<RealmDb>(options => options.UseNpgsql(connection));
@@ -42,7 +44,7 @@ var calendar = app.Services.GetRequiredService<ReadingCalendar>();
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<RealmDb>();
-    if (resetDemo && (!app.Environment.IsDevelopment() || !app.Configuration.GetValue<bool>("Demo:Enabled")
+    if (resetDemo && (!demoEnabled
         || (int)calendar.Today.DayOfWeek is < 3 or > 5))
         throw new InvalidOperationException("Resetarea necesită Development, Demo:Enabled și o dată Demo:Date de miercuri, joi sau vineri.");
 
