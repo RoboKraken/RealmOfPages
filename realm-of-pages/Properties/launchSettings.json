@@ -1,0 +1,22 @@
+{
+  "profiles": {
+    "realm-of-pages": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:53718;http://localhost:53719"
+    },
+    "Demo": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Demo__Enabled": "true",
+        "Demo__Date": "2026-12-09"
+      },
+      "applicationUrl": "http://localhost:5107"
+    }
+  }
+}

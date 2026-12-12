@@ -1,0 +1,6 @@
+@realm_of_pages_HostAddress = http://localhost:5107
+
+GET {{realm_of_pages_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
