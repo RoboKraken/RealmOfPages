@@ -15,6 +15,7 @@ public partial class Realm
     private static readonly string[] ReaderTabs = ["Panou", "Jurnal", "Bibliotecă", "Istoric", "Profil", "Concursuri", "Clasament", "Comunitate"];
 
     private bool loading = true, busy, register;
+    private bool sidebarOpen = true;
     private string username = "", password = "", page = "Panou", search = "", reviewText = "", challengeTitle = "";
     private string email = "";
     private bool DemoEnabled => HostEnvironment.IsDevelopment() && Configuration.GetValue<bool>("Demo:Enabled");
@@ -293,7 +294,11 @@ public partial class Realm
     {
         await Request<object>("moderation/challenges", "POST", new
         {
-            title = challengeTitle, target = challengeTarget, xp = challengeXp, starts = challengeStarts, ends = challengeEnds
+            title = challengeTitle,
+            target = challengeTarget,
+            xp = challengeXp,
+            starts = challengeStarts,
+            ends = challengeEnds
         });
         challengeTitle = "";
         await Reload();
